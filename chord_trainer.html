@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Chord Trainer</title>
+
+<style>
+
+body{
+font-family:Arial;
+text-align:center;
+margin-top:40px;
+}
+
+#question{
+font-size:34px;
+margin-bottom:25px;
+}
+
+#answer{
+font-size:36px;
+width:140px;
+text-align:center;
+margin-bottom:20px;
+}
+
+#result{
+font-size:30px;
+margin-top:20px;
+}
+
+.container{
+display:flex;
+justify-content:center;
+align-items:center;
+gap:40px;
+}
+
+.column{
+display:flex;
+flex-direction:column;
+gap:15px;
+}
+
+.column button{
+font-size:30px;
+width:80px;
+height:80px;
+}
+
+.controlButtons{
+margin-top:30px;
+}
+
+.controlButtons button{
+font-size:22px;
+margin:10px;
+padding:10px 20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="question"></div>
+
+<input id="answer" readonly>
+
+<div class="container">
+
+<div class="column">
+<button onclick="addLetter('C')">C</button>
+<button onclick="addLetter('D')">D</button>
+<button onclick="addLetter('E')">E</button>
+<button onclick="addLetter('F')">F</button>
+<button onclick="addLetter('G')">G</button>
+<button onclick="addLetter('A')">A</button>
+<button onclick="addLetter('B')">B</button>
+</div>
+
+<div class="column">
+<button onclick="addAccidental('b')">b</button>
+<button onclick="addAccidental('#')">#</button>
+</div>
+
+</div>
+
+<div class="controlButtons">
+<button onclick="checkAnswer()">확인</button>
+<button onclick="clearAnswer()">지우기</button>
+<button onclick="quit()">종료</button>
+</div>
+
+<div id="result"></div>
+
+<script>
+
+const notes=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]
+
+const chordTypes={
+"M7":{3:4,7:11},
+"m7":{3:3,7:10},
+"Dominant7":{3:4,7:10}
+}
+
+const enharmonic={
+"DB":"C#",
+"EB":"D#",
+"GB":"F#",
+"AB":"G#",
+"BB":"A#"
+}
+
+let currentAnswer=""
+
+function normalize(note){
+
+note=note.toUpperCase()
+
+if(enharmonic[note]) return enharmonic[note]
+
+return note
+}
+
+function randomChoice(arr){
+return arr[Math.floor(Math.random()*arr.length)]
+}
+
+function nextQuestion(){
+
+let root=randomChoice(notes)
+let chord=randomChoice(Object.keys(chordTypes))
+let tone=randomChoice(["3","7"])
+
+let rootIndex=notes.indexOf(root)
+let interval=chordTypes[chord][tone]
+
+let answerIndex=(rootIndex+interval)%12
+currentAnswer=notes[answerIndex]
+
+document.getElementById("question").innerText=
+root+" "+chord+" 코드의 "+tone+"음은?"
+
+document.getElementById("result").innerText=""
+document.getElementById("answer").value=""
+}
+
+function addLetter(letter){
+document.getElementById("answer").value=letter
+}
+
+function addAccidental(acc){
+
+let val=document.getElementById("answer").value
+
+if(val.length==1){
+document.getElementById("answer").value=val+acc
+}
+
+}
+
+function clearAnswer(){
+document.getElementById("answer").value=""
+}
+
+function quit(){
+document.body.innerHTML="<h1>종료</h1>"
+}
+
+function checkAnswer(){
+
+let user=document.getElementById("answer").value.trim()
+
+user=normalize(user)
+
+if(user==currentAnswer){
+
+document.getElementById("result").innerText="정답"
+setTimeout(nextQuestion,800)
+
+}else{
+
+document.getElementById("result").innerText="오답 다시 시도"
+
+}
+
+}
+
+nextQuestion()
+
+</script>
+
+</body>
+</html>
